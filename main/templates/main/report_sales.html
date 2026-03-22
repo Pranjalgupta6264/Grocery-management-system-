@@ -1,0 +1,27 @@
+{% extends 'main/base.html' %}
+{% block title %}Sales Report{% endblock %}
+{% block content %}
+{% load static %}
+
+<h3 class="mb-3">📊 Sales Report</h3>
+
+<div class="mb-3">
+  <a href="{% url 'export_sales_csv' %}" class="btn btn-outline-success">Export CSV</a>
+  <a href="{% url 'report_sales_by_product' %}" class="btn btn-outline-secondary ms-2">By Product</a>
+</div>
+
+<div class="card card-rounded shadow-sm">
+  <div class="card-body">
+    <table class="table table-striped">
+      <thead><tr><th>#</th><th>Date</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for row in totals %}
+        <tr><td>{{ forloop.counter }}</td><td>{{ row.day }}</td><td>{{ row.total }}</td></tr>
+        {% empty %}
+        <tr><td colspan="3" class="text-center text-muted">No sales data</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

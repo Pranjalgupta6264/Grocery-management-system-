@@ -1,0 +1,160 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% block title %}Products - Grocery Management{% endblock %}
+
+{% block fullwidth_content %}
+<!-- Hero Section with Logo - Full Width -->
+<div class="hero-wrapper">
+  <div class="hero-section fade-in">
+    <div class="hero-content-wrapper">
+      <div class="hero-logo-container">
+        <img src="{% static 'images/logo.png' %}" alt="Grocery Logo" class="hero-logo" onerror="this.style.display='none'">
+      </div>
+      <div class="hero-text-container">
+        <h2>Welcome to Grocery Management System</h2>
+        <p>Manage your products, customers, and orders efficiently with ease</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="row mb-4">
+  <div class="col-md-3 mb-3">
+    <div class="stats-card fade-in">
+      <h4>{{ total_products|default:0 }}</h4>
+      <p>Total Products</p>
+    </div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="stats-card fade-in" style="border-left-color: #10b981;">
+      <h4 style="color: #10b981;">{{ in_stock_count|default:0 }}</h4>
+      <p>In Stock Items</p>
+    </div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="stats-card fade-in" style="border-left-color: #f59e0b;">
+      <h4 style="color: #f59e0b;">{{ total_categories|default:0 }}</h4>
+      <p>Categories</p>
+    </div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="stats-card fade-in" style="border-left-color: #3b82f6;">
+      <h4 style="color: #3b82f6;">✓</h4>
+      <p>System Active</p>
+    </div>
+  </div>
+</div>
+
+<!-- Page Header with Filter and Add Button -->
+<div class="page-header fade-in">
+  <h3>
+    <span style="font-size: 1.5rem;">📦</span>
+    Products Management
+  </h3>
+  <div class="d-flex gap-2 align-items-center">
+    <form method="get" class="d-flex" style="max-width:250px;">
+      <select name="category" class="form-select me-2" onchange="this.form.submit()" style="border-radius: 8px;">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:'s' %}selected{% endif %}>
+            {{ cat.name }}
+          </option>
+        {% endfor %}
+      </select>
+      <noscript><button type="submit" class="btn btn-primary btn-sm">Filter</button></noscript>
+    </form>
+    <a href="{% url 'product_add' %}" class="btn btn-success">
+      <span>+</span> Add Product
+    </a>
+  </div>
+</div>
+
+<!-- Products Table -->
+<div class="card fade-in">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th style="width:5%;">#</th>
+            <th style="width:25%;">Product Name</th>
+            <th style="width:20%;">Category</th>
+            <th style="width:15%;" class="text-end">Price</th>
+            <th style="width:10%;" class="text-end">Stock</th>
+            <th style="width:15%;">Status</th>
+            <th style="width:10%;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          <tr>
+            <td><strong>{{ forloop.counter }}</strong></td>
+            <td>
+              <strong>{{ p.name }}</strong>
+              {% if p.sku %}
+                <br><small class="text-muted">SKU: {{ p.sku }}</small>
+              {% endif %}
+            </td>
+            <td>
+              {% if p.category %}
+                <span class="badge" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                  {{ p.category.name }}
+                </span>
+              {% else %}
+                <span class="text-muted">-</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <strong style="color: #10b981; font-size: 1.1rem;">₹{{ p.price }}</strong>
+            </td>
+            <td class="text-end">
+              {% if p.stock > 10 %}
+                <span class="badge" style="background: #10b981; color: white;">{{ p.stock }} units</span>
+              {% elif p.stock > 0 %}
+                <span class="badge" style="background: #f59e0b; color: white;">{{ p.stock }} units</span>
+              {% else %}
+                <span class="badge" style="background: #ef4444; color: white;">Out of Stock</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if p.stock > 0 %}
+                <span class="badge" style="background: #10b981; color: white;">Available</span>
+              {% else %}
+                <span class="badge" style="background: #ef4444; color: white;">Unavailable</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <a class="btn btn-sm btn-primary" href="{% url 'product_edit' p.id %}" title="Edit">
+                  ✏️ Edit
+                </a>
+                <form method="post" action="{% url 'product_delete' p.id %}" style="display:inline;">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete {{ p.name }}?');" type="submit" title="Delete">
+                    🗑️
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-5">
+              <div class="empty-state">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">📦</div>
+                <h4>No Products Available</h4>
+                <p class="text-muted">Get started by adding your first product!</p>
+                <a href="{% url 'product_add' %}" class="btn btn-success mt-3">+ Add Your First Product</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

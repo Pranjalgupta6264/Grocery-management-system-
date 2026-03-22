@@ -1,0 +1,67 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}Categories - Grocery Management{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header fade-in">
+  <h3>
+    <span style="font-size: 1.5rem;">🏷️</span>
+    Categories Management
+  </h3>
+  <a href="{% url 'main:category_add' %}" class="btn btn-success">
+    <span>+</span> Add Category
+  </a>
+</div>
+
+<!-- Categories Table -->
+<div class="card fade-in">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th style="width:10%;">#</th>
+            <th style="width:60%;">Category Name</th>
+            <th style="width:30%;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for category in categories %}
+          <tr>
+            <td><strong>{{ forloop.counter }}</strong></td>
+            <td>
+              <span class="badge" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 1rem; padding: 0.5rem 1rem;">
+                {{ category.name }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="{% url 'main:category_edit' category.id %}" class="btn btn-sm btn-primary" title="Edit">
+                  ✏️ Edit
+                </a>
+                <a href="{% url 'main:category_delete' category.id %}" class="btn btn-sm btn-danger" title="Delete" onclick="return confirm('Are you sure you want to delete {{ category.name }}?');">
+                  🗑️ Delete
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="3" class="text-center py-5">
+              <div class="empty-state">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">🏷️</div>
+                <h4>No Categories Yet</h4>
+                <p class="text-muted">Start by adding your first category!</p>
+                <a href="{% url 'main:category_add' %}" class="btn btn-success mt-3">+ Add Your First Category</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

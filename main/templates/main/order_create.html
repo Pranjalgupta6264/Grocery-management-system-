@@ -1,0 +1,180 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% block title %}Create Order - Grocery Management{% endblock %}
+{% block content %}
+<!-- Page Header -->
+<div class="page-header fade-in">
+  <h3>
+    <span style="font-size: 1.5rem;">🛒</span>
+    Create New Order
+  </h3>
+</div>
+
+<!-- Order Form -->
+<div class="card fade-in">
+  <div class="card-body">
+
+    <!-- ✅ Form starts here and includes everything -->
+    <form method="post" id="orderForm">
+      {% csrf_token %}
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label"><strong>Customer</strong></label>
+          <select name="customer" class="form-select" required>
+            <option value="">-- Select Customer --</option>
+            {% for c in customers %}
+              <option value="{{ c.id }}">{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label"><strong>Tax (%)</strong></label>
+          <input type="number" step="0.01" name="tax" class="form-control" value="0" placeholder="0.00">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label"><strong>Discount (₹)</strong></label>
+          <input type="number" step="0.01" name="discount" class="form-control" value="0" placeholder="0.00">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label"><strong>Payment Method</strong></label>
+          <select name="payment_method" class="form-select">
+            <option value="CASH">💵 Cash</option>
+            <option value="CARD">💳 Card</option>
+            <option value="UPI">📱 UPI</option>
+          </select>
+        </div>
+      </div>
+
+      <hr style="border-top: 2px solid #e5e7eb; margin: 2rem 0;"/>
+
+      <div class="mb-3">
+        <button type="button" id="addRow" class="btn btn-primary">
+          <span>+</span> Add Product
+        </button>
+        <a href="{% url 'product_list' %}" class="btn btn-secondary ms-2">Cancel</a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover" id="orderItemsTable">
+          <thead>
+            <tr>
+              <th style="width:5%;">#</th>
+              <th style="width:40%;">Product</th>
+              <th style="width:15%;" class="text-end">Price (₹)</th>
+              <th style="width:15%;" class="text-end">Quantity</th>
+              <th style="width:15%;" class="text-end">Total (₹)</th>
+              <th style="width:10%;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="orderItemsBody">
+            <!-- JS will add rows here -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-4 text-end">
+        <button type="submit" class="btn btn-success btn-lg">
+          ✅ Create Order
+        </button>
+      </div>
+    </form>
+    <!-- ✅ Form ends here -->
+
+  </div>
+</div>
+
+<script>
+  // Prepare product list in JS (id, name, price, stock)
+  const products = [
+    {% for p in products %}
+      { id: {{ p.id }}, name: "{{ p.name|escapejs }}", price: "{{ p.price }}", stock: {{ p.stock }} }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ];
+
+  let idx = 0;
+
+  function addRow(prefill = {}) {
+    const tbody = document.getElementById('orderItemsBody');
+    const tr = document.createElement('tr');
+    tr.dataset.idx = idx;
+
+    // product select
+    let productOptions = '<option value="">--</option>';
+    products.forEach(p => {
+      const sel = (prefill.product == p.id) ? 'selected' : '';
+      productOptions += `<option value="${p.id}" ${sel}>${p.name}</option>`;
+    });
+
+    tr.innerHTML = `
+      <td class="align-middle"><strong>${idx+1}</strong></td>
+      <td>
+        <select name="product_${idx}" class="form-select form-select-sm product-select">
+          ${productOptions}
+        </select>
+      </td>
+      <td class="text-end align-middle price-cell"><strong>${prefill.price ? '₹' + prefill.price : ''}</strong></td>
+      <td class="text-end align-middle">
+        <input type="number" min="1" name="qty_${idx}" class="form-control form-control-sm qty-input" value="${prefill.qty || ''}" style="max-width: 80px; margin: 0 auto;">
+      </td>
+      <td class="text-end align-middle line-cell"><strong>${prefill.line ? '₹' + prefill.line : ''}</strong></td>
+      <td class="align-middle text-center">
+        <button type="button" class="btn btn-sm btn-danger remove-row" title="Remove">🗑️</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+
+    // attach listeners
+    const select = tr.querySelector('.product-select');
+    const qtyInput = tr.querySelector('.qty-input');
+    select.addEventListener('change', onProductChange);
+    qtyInput.addEventListener('input', onQtyChange);
+    tr.querySelector('.remove-row').addEventListener('click', () => { tr.remove(); refreshIndexes(); });
+
+    idx++;
+  }
+
+  function refreshIndexes() {
+    const rows = document.querySelectorAll('#orderItemsBody tr');
+    rows.forEach((r, i) => {
+      r.querySelector('td').textContent = i+1;
+    });
+  }
+
+  function onProductChange(e) {
+    const tr = e.target.closest('tr');
+    const pid = parseInt(e.target.value || 0);
+    const product = products.find(p => p.id === pid);
+    const priceCell = tr.querySelector('.price-cell');
+    const qtyInput = tr.querySelector('.qty-input');
+    const lineCell = tr.querySelector('.line-cell');
+    if (product) {
+      priceCell.innerHTML = `<strong>₹${parseFloat(product.price).toFixed(2)}</strong>`;
+      if (!qtyInput.value) qtyInput.value = 1;
+      updateLine(tr);
+    } else {
+      priceCell.textContent = '';
+      lineCell.textContent = '';
+    }
+  }
+
+  function onQtyChange(e) {
+    updateLine(e.target.closest('tr'));
+  }
+
+  function updateLine(tr) {
+    const pid = parseInt(tr.querySelector('.product-select').value || 0);
+    const product = products.find(p => p.id === pid);
+    const qty = parseFloat(tr.querySelector('.qty-input').value || 0);
+    const lineCell = tr.querySelector('.line-cell');
+    if (product && qty > 0) {
+      const line = (parseFloat(product.price) * qty).toFixed(2);
+      lineCell.innerHTML = `<strong style="color: #10b981;">₹${line}</strong>`;
+    } else {
+      lineCell.textContent = '';
+    }
+  }
+
+  document.getElementById('addRow').addEventListener('click', () => addRow());
+  addRow();
+</script>
+{% endblock %}

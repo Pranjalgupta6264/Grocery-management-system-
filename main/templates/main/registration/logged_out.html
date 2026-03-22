@@ -1,0 +1,11 @@
+{% extends 'main/base.html' %}
+{% block title %}Logged Out{% endblock %}
+{% block content %}
+<div class="text-center mt-5">
+  <div class="card shadow-sm p-4 mx-auto" style="max-width: 400px;">
+    <h4>You have been logged out.</h4>
+    <p class="mt-2">See you soon!</p>
+    <a href="{% url 'login' %}" class="btn btn-dark mt-3">Login Again</a>
+  </div>
+</div>
+{% endblock %}

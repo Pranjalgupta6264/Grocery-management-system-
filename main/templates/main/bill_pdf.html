@@ -1,0 +1,125 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Invoice #{{ order.id }}</title>
+  <style>
+    body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 12px; color: #111; margin: 20px; }
+
+    /* Header */
+    .header { width: 100%; margin-bottom: 20px; border-bottom: 2px solid #333; padding-bottom: 15px; }
+    .header td { vertical-align: middle; }
+    .logo img { max-width: 120px; max-height: 70px; width: auto; height: auto; }
+    .shop-info { text-align: right; font-size: 11px; color: #333; }
+
+    /* Customer Info */
+    .bill-to { margin-bottom: 12px; font-size: 12px; border: 1px solid #ccc; padding: 8px; }
+    .bill-to strong { display: inline-block; width: 70px; }
+
+    /* Items Table */
+    table.items { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+    table.items th, table.items td { border: 1px solid #ddd; padding: 6px 8px; }
+    table.items th { background: #f6f6f6; font-weight: bold; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    /* Totals */
+    .totals { width: 250px; float: right; border-collapse: collapse; margin-top: 10px; }
+    .totals td { padding: 6px 8px; border: 1px solid #ddd; }
+    .totals .label { font-size: 11px; color: #333; }
+    .totals .value { text-align: right; }
+    .totals .grand { font-weight: bold; background: #f6f6f6; }
+
+    /* Footer */
+    .footer { margin-top: 40px; font-size: 11px; text-align: center; color: #555; }
+    .clear { clear: both; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <table class="header">
+    <tr>
+      <td class="logo" style="width: 40%;">
+        {% if logo_data %}
+          <img src="{{ logo_data }}" alt="Grocery Store Logo" style="max-width: 120px; max-height: 70px;"/>
+        {% else %}
+          <div style="font-size: 18px; font-weight: bold; color: #333;">GROCERY STORE</div>
+        {% endif %}
+      </td>
+      <td class="shop-info" style="width: 60%;">
+        <div style="font-size: 14px; font-weight: bold; margin-bottom: 5px;">AMIT KIRANA STORE</div>
+        <div>SIDHARTH NAGAR SATNA(M.P)</div>
+        <div>Phone: 9131254100</div>
+        <div>Email: amitgupta1985@gmail.com</div>
+        <div style="margin-top:8px; padding-top: 8px; border-top: 1px solid #ddd;">
+          <strong>Invoice #: {{ order.id }}</strong><br>
+          Date: {{ order.date|date:"d M Y, h:i A" }}
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <!-- Customer -->
+  <div class="bill-to">
+    <div><strong>Customer:</strong> {{ order.customer.name }}</div>
+    {% if order.customer.phone %}<div><strong>Phone:</strong> {{ order.customer.phone }}</div>{% endif %}
+    {% if order.customer.email %}<div><strong>Email:</strong> {{ order.customer.email }}</div>{% endif %}
+    <div><strong>Payment:</strong> {{ order.get_payment_method_display }}</div>
+  </div>
+
+  <!-- Items -->
+  <table class="items">
+    <thead>
+      <tr>
+        <th style="width:5%;">#</th>
+        <th style="width:50%;">Product</th>
+        <th style="width:15%;" class="text-right">Rate</th>
+        <th style="width:15%;" class="text-right">Qty</th>
+        <th style="width:15%;" class="text-right">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in line_items %}
+      <tr>
+        <td class="text-center">{{ forloop.counter }}</td>
+        <td>{{ item.product.name }}</td>
+        <td class="text-right">{{ item.price|floatformat:2 }}</td>
+        <td class="text-right">{{ item.qty }}</td>
+        <td class="text-right">{{ item.line_total|floatformat:2 }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Totals -->
+  <table class="totals">
+    <tr>
+      <td class="label">Subtotal</td>
+      <td class="value">{{ subtotal|floatformat:2 }}</td>
+    </tr>
+    <tr>
+      <td class="label">Tax ({{ order.tax_percent }}%)</td>
+      <td class="value">{{ tax_amount|floatformat:2 }}</td>
+    </tr>
+    <tr>
+      <td class="label">Discount</td>
+      <td class="value">{{ discount|floatformat:2 }}</td>
+    </tr>
+    <tr class="grand">
+      <td>Total</td>
+      <td class="value">{{ total_amount|floatformat:2 }}</td>
+    </tr>
+  </table>
+
+  <div class="clear"></div>
+
+  <!-- Footer -->
+  <div class="footer">
+    Thank you for shopping with us!<br/>
+    Please visit again.
+  </div>
+
+</body>
+</html>

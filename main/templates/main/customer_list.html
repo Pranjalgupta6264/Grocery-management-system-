@@ -1,0 +1,95 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% block title %}Customers - Grocery Management{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header fade-in">
+  <h3>
+    <span style="font-size: 1.5rem;">👥</span>
+    Customers Management
+  </h3>
+  <a href="{% url 'customer_add' %}" class="btn btn-success">
+    <span>+</span> Add Customer
+  </a>
+</div>
+
+<!-- Customers Table -->
+<div class="card fade-in">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th style="width:5%;">#</th>
+            <th style="width:25%;">Customer Name</th>
+            <th style="width:20%;">Phone</th>
+            <th style="width:30%;">Email</th>
+            <th style="width:20%;">Address</th>
+            <th style="width:10%;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in customers %}
+          <tr>
+            <td><strong>{{ forloop.counter }}</strong></td>
+            <td>
+              <strong>{{ c.name }}</strong>
+            </td>
+            <td>
+              {% if c.phone %}
+                <span class="badge" style="background: #3b82f6; color: white;">
+                  📞 {{ c.phone }}
+                </span>
+              {% else %}
+                <span class="text-muted">-</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if c.email %}
+                <span class="badge" style="background: #10b981; color: white;">
+                  📧 {{ c.email }}
+                </span>
+              {% else %}
+                <span class="text-muted">-</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if c.address %}
+                <small class="text-muted">{{ c.address|truncatewords:10 }}</small>
+              {% else %}
+                <span class="text-muted">-</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <a class="btn btn-sm btn-primary" href="{% url 'customer_edit' c.id %}" title="Edit">
+                  ✏️ Edit
+                </a>
+                <form method="post" action="{% url 'customer_delete' c.id %}" style="display:inline;">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete {{ c.name }}?');" type="submit" title="Delete">
+                    🗑️
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-5">
+              <div class="empty-state">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">👥</div>
+                <h4>No Customers Yet</h4>
+                <p class="text-muted">Start by adding your first customer!</p>
+                <a href="{% url 'customer_add' %}" class="btn btn-success mt-3">+ Add Your First Customer</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

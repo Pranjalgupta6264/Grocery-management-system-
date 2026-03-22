@@ -1,0 +1,79 @@
+/* static/css/site.css - basic polish for tables and buttons */
+
+body {
+  background: #f8f9fa;
+  color: #212529;
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Container spacing */
+.container {
+  max-width: 1100px;
+}
+
+/* Page header */
+.page-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:18px;
+}
+.page-header h1 {
+  font-size:28px;
+  margin:0;
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+
+/* Product table card */
+.card {
+  border-radius:8px;
+  box-shadow:0 1px 4px rgba(0,0,0,0.05);
+}
+
+/* Tables */
+.table thead th {
+  background:#f1f3f5;
+  border-color:#e9ecef;
+  font-weight:600;
+}
+.table tbody td {
+  vertical-align:middle;
+}
+.table > tbody > tr > td {
+  background:#fff;
+}
+
+/* Add button */
+.btn-add {
+  background-color:#2f9e44;
+  border-color:#2f9e44;
+  color:#fff;
+}
+.btn-add:hover {
+  background-color:#248036;
+  border-color:#1f6f2f;
+}
+
+/* Navbar brand tweak */
+.navbar-brand img {
+  border-radius:4px;
+}
+
+/* Alerts / small text */
+.small {
+  font-size:0.9rem;
+  color:#6c757d;
+}
+
+/* PDF table spacing fix (for smaller page) */
+.pdf-table td, .pdf-table th {
+  padding:6px 8px;
+}
+
+/* Mobile responsive tweaks */
+@media (max-width:768px) {
+  .page-header { flex-direction:column; align-items:flex-start; gap:8px; }
+  .totals { width:100% !important; float:none !important; margin-top:12px !important; }
+}

@@ -1,0 +1,31 @@
+{% extends 'main/base.html' %}
+{% block title %}Delete Customer{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Delete Customer</h3>
+  <a href="{% url 'customer_list' %}" class="btn btn-secondary">Back</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <p>Are you sure you want to delete this customer?</p>
+
+    <ul class="list-group mb-3">
+      <li class="list-group-item"><strong>Name:</strong> {{ object.name }}</li>
+      <li class="list-group-item"><strong>Phone:</strong> {{ object.phone }}</li>
+      {% if object.email %}
+        <li class="list-group-item"><strong>Email:</strong> {{ object.email }}</li>
+      {% endif %}
+      {% if object.address %}
+        <li class="list-group-item"><strong>Address:</strong> <div class="small text-muted">{{ object.address }}</div></li>
+      {% endif %}
+    </ul>
+
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, delete</button>
+      <a href="{% url 'customer_list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'main/base.html' %}
+{% block title %}Bill #{{ order.id }}{% endblock %}
+{% block content %}
+{% load static %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Bill #{{ order.id }}</h3>
+  <div>
+    <a class="btn btn-outline-primary" href="{% url 'bill_pdf' order.id %}">Download PDF</a>
+    <a class="btn btn-secondary ms-2" href="{% url 'product_list' %}">Back</a>
+  </div>
+</div>
+
+<div class="card card-rounded shadow-sm">
+  <div class="card-body">
+    <div><strong>Customer:</strong> {{ order.customer.name }}</div>
+    <div><strong>Payment:</strong> {{ order.get_payment_method_display }}</div>
+    <div class="mb-3"><strong>Date:</strong> {{ order.date|date:"d M Y H:i" }}</div>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead class="table-light"><tr><th>#</th><th>Product</th><th class="text-end">Rate</th><th class="text-end">Qty</th><th class="text-end">Amount</th></tr></thead>
+        <tbody>
+          {% for item in line_items %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ item.product.name }}</td>
+            <td class="text-end">{{ item.price|floatformat:2 }}</td>
+            <td class="text-end">{{ item.qty }}</td>
+            <td class="text-end">{{ item.line_total|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="4" class="text-end"><strong>Subtotal</strong></td><td class="text-end">{{ subtotal|floatformat:2 }}</td></tr>
+          <tr><td colspan="4" class="text-end">Tax ({{ order.tax_percent }}%)</td><td class="text-end">{{ tax_amount|floatformat:2 }}</td></tr>
+          <tr><td colspan="4" class="text-end">Discount</td><td class="text-end">{{ discount|floatformat:2 }}</td></tr>
+          <tr class="table-primary"><td colspan="4" class="text-end"><strong>Total</strong></td><td class="text-end"><strong>{{ total_amount|floatformat:2 }}</strong></td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

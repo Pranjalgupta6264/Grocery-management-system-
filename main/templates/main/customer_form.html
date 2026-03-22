@@ -1,0 +1,56 @@
+﻿{% extends 'main/base.html' %}
+{% load static %}
+{% block title %}Add / Edit Customer{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h4 class="mb-3">{% if edit_mode %}Edit{% else %}Add{% endif %} Customer</h4>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="mb-3">
+        <label class="form-label">Name</label>
+        {{ form.name }}
+        {% if form.name.errors %}
+          <div class="text-danger small">{{ form.name.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Phone</label>
+        {{ form.phone }}
+        {% if form.phone.errors %}
+          <div class="text-danger small">{{ form.phone.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div class="text-danger small">{{ form.email.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Address</label>
+        {{ form.address }}
+        {% if form.address.errors %}
+          <div class="text-danger small">{{ form.address.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div>
+        <button class="btn btn-primary" type="submit">{% if edit_mode %}Update{% else %}Create{% endif %}</button>
+        <a href="{% url 'customer_list' %}" class="btn btn-secondary ms-2">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
